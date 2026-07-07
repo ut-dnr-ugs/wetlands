@@ -143,13 +143,24 @@ require([
         event.preventDefault();
     });
 
-    IdentityManager.registerToken({
-        server: "https://utahdnr.maps.arcgis.com",
-        token: "REMOVED_TOKEN",
-        userId: "app_GGkPYIo6xMJJUCvM",
-        ssl: true,
-        expires: new Date(Date.now() + 7200 * 1000)
-    });
+    fetch("/api/getToken", { method: "POST" })
+        .then(function(r) { return r.json(); })
+        .then(function(response) {
+            if (response.access_token) {
+                IdentityManager.registerToken({
+                    server: "https://utahdnr.maps.arcgis.com",
+                    token: response.access_token,
+                    userId: "app_GGkPYIo6xMJJUCvM",
+                    ssl: true,
+                    expires: new Date(Date.now() + response.expires_in * 1000)
+                });
+            } else {
+                console.error("Auth token error:", response);
+            }
+        })
+        .catch(function(err) {
+            console.error("Auth token proxy failed:", err);
+        });
 
     // Map
     var map = new Map({
